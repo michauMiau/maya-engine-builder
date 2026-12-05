@@ -128,7 +128,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cmake --build project-maya/build --target maya maya-ik2 maya-ds4 maya-mm3 maya-hy4 maya-ling -j"$(nproc)"
+          cmake --build project-maya/build --target "$(cd project-maya && python3 -c 'import maya; print(" ".join(maya.ENGINE_TARGETS))')" -j"$(nproc)"
 
       - name: Verify engines
         if: steps.check.outputs.has_update == 'true'
@@ -152,7 +152,8 @@ jobs:
           BIN="project-maya/build"
           BUNDLE="project-maya/bundle"
           rm -rf "${BUNDLE}"
-          ENGINES="maya maya-ik2 maya-ds4 maya-mm3 maya-hy4 maya-ling"
+          ENGINES="$(cd project-maya && python3 -c 'import maya; print(" ".join(maya.ENGINE_TARGETS))')"
+          [ -n "$ENGINES" ] || ENGINES="maya maya-ik2 maya-ds4 maya-mm3 maya-hy4 maya-ling"
           PROJECT_SHA=$(git -C project-maya rev-parse HEAD)
           MAYA_VERSION=$(cat project-maya/VERSION)
           # What maya.py reads to decide the engine is already compiled (build_step): a `src` fingerprint of THIS
@@ -208,7 +209,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for eng in maya maya-ik2 maya-ds4 maya-mm3 maya-hy4 maya-ling; do
+          ENGINES="$(cd project-maya && python3 -c 'import maya; print(" ".join(maya.ENGINE_TARGETS))')"
+          [ -n "$ENGINES" ] || ENGINES="maya maya-ik2 maya-ds4 maya-mm3 maya-hy4 maya-ling"
+          for eng in ${ENGINES}; do
             BIN="project-maya/bundle/${eng}/${eng}"
             [ -f "${BIN}" ] || { echo "!!! ${eng} missing" >&2; exit 1; }
             ldd "${BIN}" | grep -E 'cudart|cublas' >/dev/null \
@@ -234,7 +237,8 @@ jobs:
           git config --global --add safe.directory "${GITHUB_WORKSPACE}"
           TAG="v$(cat project-maya/VERSION)"
           echo "release tag: ${TAG}"
-          ENGINES="maya maya-ik2 maya-ds4 maya-mm3 maya-hy4 maya-ling"
+          ENGINES="$(cd project-maya && python3 -c 'import maya; print(" ".join(maya.ENGINE_TARGETS))')"
+          [ -n "$ENGINES" ] || ENGINES="maya maya-ik2 maya-ds4 maya-mm3 maya-hy4 maya-ling"
           ls -lh project-maya/zip
           for eng in ${ENGINES}; do
             ASSET="project-maya/zip/${eng}.zip"
