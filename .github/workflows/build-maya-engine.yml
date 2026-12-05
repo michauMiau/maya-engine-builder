@@ -128,7 +128,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cmake --build project-maya/build --target "$(cd project-maya && python3 -c 'import maya; print(" ".join(maya.ENGINE_TARGETS))')" -j"$(nproc)"
+          cmake --build project-maya/build --target $(cd project-maya && python3 -c 'import maya; print(" ".join(maya.ENGINE_TARGETS))') -j"$(nproc)"
 
       - name: Verify engines
         if: steps.check.outputs.has_update == 'true'
