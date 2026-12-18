@@ -52,6 +52,15 @@ fi
 
 unzip -o "${ZIP}" -d "${BUILD}"
 
+# Engine zips hold only the binary + stamps. CUDA libs ship once in cuda-libs.zip;
+# keep an existing build/lib across engine updates instead of downloading it again.
+if [ ! -d "${BUILD}/lib" ]; then
+  LIBS_URL="${URL%/*}/cuda-libs.zip"
+  echo "downloading ${LIBS_URL}"
+  curl -fL --retry 3 -o "${TMP}/cuda-libs.zip" "${LIBS_URL}"
+  unzip -o "${TMP}/cuda-libs.zip" -d "${BUILD}"
+fi
+
 [ -f "${BUILD}/${ENGINE}" ] || { echo "engine file missing: ${BUILD}/${ENGINE}" >&2; exit 1; }
 [ -f "${BUILD}/MAYA-BUILD.json" ] || { echo "MAYA-BUILD.json missing in ${BUILD}" >&2; exit 1; }
 [ -d "${BUILD}/lib" ] || { echo "lib/ missing in ${BUILD}" >&2; exit 1; }

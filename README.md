@@ -4,14 +4,18 @@ GitHub Actions workflow builds `mw00/project-maya` CUDA 13 engines on Ubuntu 24.
 
 ## Use it with mw00/project-maya maya
 
-Download `maya.zip` from Releases. Extract it into `project-maya/build/`.
+Download `maya.zip` from Releases. Extract it into `project-maya/build/`. The binary resolves its CUDA libs from `build/lib` (`$ORIGIN/lib`); those libs ship once in `cuda-libs.zip`, so an engine update only needs the engine zip:
 
 ```bash
 cd project-maya
-curl -L -o /tmp/maya.zip https://github.com/michauMiau/maya-engine-builder/releases/latest/download/maya.zip
 mkdir -p build
+curl -L -o /tmp/cuda-libs.zip https://github.com/michauMiau/maya-engine-builder/releases/latest/download/cuda-libs.zip
+unzip -o /tmp/cuda-libs.zip -d build
+curl -L -o /tmp/maya.zip https://github.com/michauMiau/maya-engine-builder/releases/latest/download/maya.zip
 unzip -o /tmp/maya.zip -d build
 ```
+
+`scripts/install-engine.sh <engine> <project-maya-checkout>` does the same: it fetches `cuda-libs.zip` on first install and leaves an existing `build/lib` alone on later updates. Older releases shipped `lib/` inside every engine zip; that still works.
 
 You get `build/maya`, `build/lib/`, `build/BUILD.json`, `build/MAYA-BUILD.json`. `build/maya` is a file. `lib/` sits next to it. 
 
@@ -20,6 +24,8 @@ Run `maya.sh` or `maya.py` from a clean `mw00/project-maya` checkout. `maya.py` 
 ### MAYA-BUILD.json
 
 `MAYA-BUILD.json` ships inside the zip. `maya.py` checks `src`, `archs`, `targets`, `nvcc`, `host_compiler`, not `--rebuild`. `src` is `setup.source_hash(setup.ENGINE_SOURCES)`. `archs` is `[86,89,120]`, `targets` includes `maya`. `maya.py` `check_pc` also needs `nvcc`. `mw00/project-maya` `maya.py` is not in `ENGINE_SOURCES`. Other installed models in `build/` can widen `archs_in_use`.
+
+**Version pin:** use the checkout the zip was built from — `BUILD.json`'s `source` is the exact `mw00/project-maya` commit (`git -C project-maya checkout <source>`), and `MAYA-BUILD.json`'s `src` is that commit's `setup.source_hash(setup.ENGINE_SOURCES)`. A different checkout changes `src`, so `maya.py build_step` sees a stale stamp and tries to compile the engine instead of using the prebuilt binary. `--setup` then fails without a local CUDA toolkit. Check with `python3 -c 'import setup; print(setup.source_hash(setup.ENGINE_SOURCES))'` against `MAYA-BUILD.json`'s `src`.
 
 ## Other engines
 

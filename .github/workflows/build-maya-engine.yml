@@ -194,14 +194,22 @@ jobs:
             echo "bundled ${eng} -> ${BUNDLE}/${eng}"
           done
           mkdir -p project-maya/zip
+          # One shared CUDA libs archive: download it once, then update engines without
+          # re-fetching the same libcudart/libstdc++ every time. Union of every engine's lib/.
+          LIBS_DIR="project-maya/bundle/cuda-libs"
+          mkdir -p "${LIBS_DIR}/lib"
+          for eng in ${ENGINES}; do
+            cp -L project-maya/bundle/"${eng}"/lib/* "${LIBS_DIR}/lib/" 2>/dev/null || true
+          done
+          ( cd "${LIBS_DIR}" && zip -q9 "${GITHUB_WORKSPACE}/project-maya/zip/cuda-libs.zip" lib/* )
+          unzip -Z1 project-maya/zip/cuda-libs.zip | grep -q '^lib/' || { echo "!!! no lib/ in cuda-libs.zip" >&2; exit 1; }
           for eng in ${ENGINES}; do
             ZIP_OUT="project-maya/zip/${eng}.zip"
-            ( cd "project-maya/bundle/${eng}" && zip -q9 "${GITHUB_WORKSPACE}/${ZIP_OUT}" "${eng}" BUILD.json MAYA-BUILD.json lib/* )
+            ( cd "project-maya/bundle/${eng}" && zip -q9 "${GITHUB_WORKSPACE}/${ZIP_OUT}" "${eng}" BUILD.json MAYA-BUILD.json )
             MEMBERS=$(unzip -Z1 "${ZIP_OUT}")
             printf '%s\n' "$MEMBERS" | grep -qx "${eng}" || { echo "!!! ${eng} binary not in zip" >&2; exit 1; }
             printf '%s\n' "$MEMBERS" | grep -qx "BUILD.json" || { echo "!!! BUILD.json not in zip" >&2; exit 1; }
             printf '%s\n' "$MEMBERS" | grep -qx "MAYA-BUILD.json" || { echo "!!! MAYA-BUILD.json not in zip" >&2; exit 1; }
-            printf '%s\n' "$MEMBERS" | grep -q "^lib/" || { echo "!!! no lib/ entries in zip" >&2; exit 1; }
           done
 
       - name: Gate engines
@@ -240,8 +248,9 @@ jobs:
           ENGINES="$(cd project-maya && python3 -c 'import maya; print(" ".join(t for t in maya.ENGINE_TARGETS if t != "maya-ling"))')"
           [ -n "$ENGINES" ] || ENGINES="maya maya-ik2 maya-ds4 maya-mm3 maya-hy4 maya-nemochonk"
           ls -lh project-maya/zip
-          for eng in ${ENGINES}; do
-            ASSET="project-maya/zip/${eng}.zip"
+          ASSETS=$(printf '%s\n' ${ENGINES} | sed 's|$|.zip|')
+          for asset in ${ASSETS} cuda-libs.zip; do
+            ASSET="project-maya/zip/${asset}"
             if gh release view "${TAG}" >/dev/null 2>&1; then
               gh release upload "${TAG}" "${ASSET}" --clobber
             else
@@ -250,7 +259,7 @@ jobs:
                 --notes "Auto-built by this workflow. Runner, updated to project-maya ${GITHUB_SHA:0:12}."
             fi
           done
-          echo "published ${TAG} with assets: $(IFS=,; echo "${ENGINES[@]/#/  - }")"
+          echo "published ${TAG} with assets: $(IFS=,; echo "${ENGINES[@]/#/  - }"), cuda-libs.zip"
 
           # Record what was built so the next run can skip when project-maya hasn't moved.
           printf '{"sha": "%s"}\n' "$CURRENT_MAIN" > "${GITHUB_WORKSPACE}/.engine-build-state"
