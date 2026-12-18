@@ -23,7 +23,7 @@ Run `maya.sh` or `maya.py` from a clean `mw00/project-maya` checkout. `maya.py` 
 
 ## Other engines
 
-`maya-ds4.zip`, `maya-mm3.zip`, `maya-hy4.zip`, `maya-ik2.zip`, `maya-ling.zip`, `maya-qwen4moe.zip`, same layout. Engine list from `maya.ENGINE_TARGETS`. Hy4-Flash is `maya-hy4`, separate from `maya`, needs `mw00/project-maya` `tools/hy4/pack_gguf.py`, model `peasantsmith/Hy4-Flash-Maya-GGUF`. 
+`maya-ds4.zip`, `maya-mm3.zip`, `maya-hy4.zip`, `maya-ik2.zip`, `maya-nemochonk.zip`, `maya-qwen4moe.zip`, same layout. Engine list from `maya.ENGINE_TARGETS` minus `maya-ling` (no longer built). Hy4-Flash is `maya-hy4`, separate from `maya`, needs `mw00/project-maya` `tools/hy4/pack_gguf.py`, model `peasantsmith/Hy4-Flash-Maya-GGUF`. 
 
 ## No nvcc patcher
 

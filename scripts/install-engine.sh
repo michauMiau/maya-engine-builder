@@ -13,7 +13,7 @@ if [ ! -f "${PROJECT}/maya.py" ]; then
 fi
 
 case "${ENGINE}" in
-  maya|maya-ds4|maya-mm3|maya-hy4|maya-ik2|maya-ling|maya-qwen4moe) ;;
+  maya|maya-ds4|maya-mm3|maya-hy4|maya-ik2|maya-qwen4moe|maya-nemochonk) ;;
   *) echo "unknown engine: ${ENGINE}" >&2; exit 1 ;;
 esac
 
