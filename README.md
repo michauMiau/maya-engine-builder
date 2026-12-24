@@ -1,6 +1,6 @@
 # Project Maya engine builder (CUDA 13)
 
-## If you want me to run the CI, open an issue, I should see it rather quickly, otherwise wait or fork.
+## If you want me to run the CI, open an issue and tag me, I should see it rather quickly, otherwise wait or fork.
 
 
 GitHub Actions workflow builds `mw00/project-maya` CUDA 13 engines on Ubuntu 24.04 and publishes portable zips on release `v<project-maya version>`. Prebuilt binaries ship with `lib/`, RUNPATH `$ORIGIN/lib`, no host glibc. Nothing hardcodes a repo name. `mw00/project-maya` is unmodified. Targets **sm_86 / sm_89 / sm_120**.
