@@ -2,9 +2,6 @@
 
 ## If you want me to run the CI, open an issue and tag me, I should see it rather quickly, otherwise wait or fork.
 
-
-GitHub Actions workflow builds `mw00/project-maya` CUDA 13 engines on Ubuntu 24.04 and publishes portable zips on release `v<project-maya version>`. Prebuilt binaries ship with `lib/`, RUNPATH `$ORIGIN/lib`, no host glibc. Nothing hardcodes a repo name. `mw00/project-maya` is unmodified. Targets **sm_86 / sm_89 / sm_120**.
-
 ## Use it with mw00/project-maya maya
 
 Download `maya.zip` from Releases. Extract it into `project-maya/build/`. The binary resolves its CUDA libs from `build/lib` (`$ORIGIN/lib`); those libs ship once in `cuda-libs.zip`, so an engine update only needs the engine zip:
@@ -18,11 +15,7 @@ curl -L -o /tmp/maya.zip https://github.com/michauMiau/maya-engine-builder/relea
 unzip -o /tmp/maya.zip -d build
 ```
 
-`scripts/install-engine.sh <engine> <project-maya-checkout>` does the same: it fetches `cuda-libs.zip` on first install and leaves an existing `build/lib` alone on later updates. Older releases shipped `lib/` inside every engine zip; that still works.
 
-You get `build/maya`, `build/lib/`, `build/BUILD.json`, `build/MAYA-BUILD.json`. `build/maya` is a file. `lib/` sits next to it. 
-
-Run `maya.sh` or `maya.py` from a clean `mw00/project-maya` checkout. `maya.py` builds its own engine by default. My inserted engine is used only when `build/maya` exists, `MAYA-BUILD.json` matches, no `--rebuild`. `maya.py` `check_pc` still needs an installed CUDA toolkit `nvcc`. `maya.py` needs a matching `mw00/project-maya` source checkout.
 
 ### MAYA-BUILD.json
 
