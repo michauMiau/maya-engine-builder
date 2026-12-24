@@ -2,8 +2,6 @@
 
 ## If you want me to run the CI, open an issue and tag me, I should see it rather quickly, otherwise wait or fork.
 
-## Use it with mw00/project-maya maya
-
 Download `maya.zip` from Releases. Extract it into `project-maya/build/`. The binary resolves its CUDA libs from `build/lib` (`$ORIGIN/lib`); those libs ship once in `cuda-libs.zip`, so an engine update only needs the engine zip:
 
 ```bash
