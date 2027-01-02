@@ -6,9 +6,7 @@ name: Build Maya engine (CUDA 13)
 # rebuilds only when project-maya's main branch moved since the last build.
 
 on:
-  schedule:
-    - cron: '0 6 * * *'   # daily at 06:00 UTC
-  workflow_dispatch:      # manual trigger ("Run workflow")
+  workflow_dispatch:      # manual trigger ("Run workflow") only — daily auto-build stopped (Maya engine 2.0 / sunset)
     inputs:
       force:
         description: 'Rebuild even if project-maya has not moved'

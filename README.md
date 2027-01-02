@@ -1,3 +1,8 @@
+> ⚠️ **OUTDATED / SUNSET** — Maya engine **2.0** released. This builder is no
+> longer maintained: the daily auto-build is **stopped** and the repo is
+> **archived**. The builds target the pre-2.0 engine; after updating to 2.0
+> they do not work. Use the upstream `mw00/project-maya` build for 2.0.
+
 # Project Maya engine builder (CUDA 13)
 
 ## If you want me to run the CI, open an issue and tag me, I should see it rather quickly, otherwise wait or fork.
